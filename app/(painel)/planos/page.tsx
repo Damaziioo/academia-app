@@ -1,7 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { deletarPlanoAction } from '@/lib/actions/planos'
-import { Trash2, Dumbbell } from 'lucide-react'
+import { Trash2, Dumbbell, Pencil } from 'lucide-react'
+import Link from 'next/link'
 import NovoPlanoForm from './novo-plano-form'
 import AcademiaSelector from '@/components/academia-selector'
 
@@ -111,14 +112,21 @@ export default async function PlanosPage({
                 Periodicidade: {plano.periodicidade}
               </p>
 
-              <div className="mt-auto pt-3" style={{ borderTop: '1px solid var(--line)' }}>
-                <form action={deletarPlanoAction.bind(null, plano.id)}>
+              <div className="mt-auto pt-3 flex gap-2" style={{ borderTop: '1px solid var(--line)' }}>
+                <Link
+                  href={`/planos/${plano.id}/editar`}
+                  className="flex items-center gap-1.5 text-xs flex-1 justify-center py-2 rounded-lg transition-colors"
+                  style={{ color: 'var(--gold)' }}
+                >
+                  <Pencil size={14} /> Editar
+                </Link>
+                <form action={deletarPlanoAction.bind(null, plano.id)} className="flex-1">
                   <button
                     type="submit"
                     className="flex items-center gap-1.5 text-xs w-full justify-center py-2 rounded-lg transition-colors"
                     style={{ color: 'var(--danger)' }}
                   >
-                    <Trash2 size={14} /> Excluir plano
+                    <Trash2 size={14} /> Excluir
                   </button>
                 </form>
               </div>

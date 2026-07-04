@@ -1,6 +1,7 @@
 'use client'
 
 import { useActionState } from 'react'
+import { ClipboardList } from 'lucide-react'
 import { criarMatriculaAction, type MatriculaFormState } from '@/lib/actions/matriculas'
 
 const initialState: MatriculaFormState = { error: null }
@@ -8,36 +9,59 @@ const initialState: MatriculaFormState = { error: null }
 type Props = {
   alunas: { id: string; nome: string }[]
   planos: { id: string; nome_plano: string; periodicidade: string }[]
+  academiaId?: string
 }
 
-export default function NovaMatriculaForm({ alunas, planos }: Props) {
+export default function NovaMatriculaForm({ alunas, planos, academiaId }: Props) {
   const [state, formAction, isPending] = useActionState(criarMatriculaAction, initialState)
 
   return (
-    <form action={formAction} className="border p-4 rounded space-y-3">
-      <h2 className="font-semibold">Nova matrícula</h2>
+    <form action={formAction} className="panel space-y-3.5">
+      <h3 className="font-display text-lg flex items-center gap-2">
+        <ClipboardList size={18} style={{ color: 'var(--gold)' }} />
+        Nova matrícula
+      </h3>
 
-      <select name="aluna_id" required className="border p-2 w-full rounded" defaultValue="">
-        <option value="" disabled>Selecione a aluna</option>
-        {alunas.map((a) => (
-          <option key={a.id} value={a.id}>{a.nome}</option>
-        ))}
-      </select>
+      {academiaId && <input type="hidden" name="academia_id" value={academiaId} />}
 
-      <select name="plano_id" required className="border p-2 w-full rounded" defaultValue="">
-        <option value="" disabled>Selecione o plano</option>
-        {planos.map((p) => (
-          <option key={p.id} value={p.id}>{p.nome_plano} ({p.periodicidade})</option>
-        ))}
-      </select>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <div>
+          <label className="field-label">Aluna</label>
+          <select name="aluna_id" required className="field-input" defaultValue="">
+            <option value="" disabled>Selecione</option>
+            {alunas.map((a) => (
+              <option key={a.id} value={a.id}>{a.nome}</option>
+            ))}
+          </select>
+        </div>
 
-      <input name="data_inicio" type="date" required className="border p-2 w-full rounded" />
+        <div>
+          <label className="field-label">Plano</label>
+          <select name="plano_id" required className="field-input" defaultValue="">
+            <option value="" disabled>Selecione</option>
+            {planos.map((p) => (
+              <option key={p.id} value={p.id}>{p.nome_plano} ({p.periodicidade})</option>
+            ))}
+          </select>
+        </div>
 
-      <p className="text-xs text-gray-500">A data de término é calculada automaticamente pela periodicidade do plano.</p>
+        <div>
+          <label className="field-label">Data de início</label>
+          <input name="data_inicio" type="date" required className="field-input" />
+        </div>
+      </div>
 
-      {state.error && <p className="text-red-600 text-sm">{state.error}</p>}
+      <p className="text-xs" style={{ color: 'var(--muted)' }}>
+        A data de término é calculada automaticamente pela periodicidade do plano.
+      </p>
 
-      <button type="submit" disabled={isPending} className="bg-black text-white p-2 rounded disabled:opacity-50">
+      {state.error && (
+        <p className="text-xs px-3 py-2 rounded-lg" style={{ background: 'rgba(231,76,60,.12)', color: 'var(--danger)' }}>
+          {state.error}
+        </p>
+      )}
+
+      <button type="submit" disabled={isPending} className="btn">
         {isPending ? 'Salvando...' : 'Matricular'}
       </button>
     </form>

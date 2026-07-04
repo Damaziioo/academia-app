@@ -48,12 +48,22 @@ export async function criarMatriculaAction(
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('academia_id')
+    .select('role, academia_id')
     .eq('id', user.id)
     .single()
 
   if (!profile) {
     return { error: 'Perfil não encontrado.' }
+  }
+
+  let academiaId: string | null
+  if (profile.role === 'staff') {
+    academiaId = profile.academia_id
+  } else if (profile.role === 'admin') {
+    academiaId = formData.get('academia_id') as string
+    if (!academiaId) return { error: 'Selecione uma academia.' }
+  } else {
+    return { error: 'Sem permissão para essa ação.' }
   }
 
   const { data: plano, error: planoError } = await supabase
@@ -69,7 +79,7 @@ export async function criarMatriculaAction(
   const dataFim = calcularDataFim(dataInicio, plano.periodicidade as Periodicidade)
 
   const { error } = await supabase.from('matriculas').insert({
-    academia_id: profile.academia_id,
+    academia_id: academiaId,
     aluna_id: alunaId,
     plano_id: planoId,
     data_inicio: dataInicio,

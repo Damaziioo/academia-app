@@ -1,9 +1,11 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 
 export type PlanoFormState = { error: string | null }
+export type EditarPlanoState = { error: string | null }
 
 const PERIODICIDADES = ['Mensal', 'Trimestral', 'Semestral', 'Anual'] as const
 type Periodicidade = typeof PERIODICIDADES[number]
@@ -89,4 +91,42 @@ export async function deletarPlanoAction(id: string) {
   }
 
   revalidatePath('/planos')
+}
+
+export async function atualizarPlanoAction(
+  id: string,
+  _prevState: EditarPlanoState,
+  formData: FormData
+): Promise<EditarPlanoState> {
+  const nomePlano = formData.get('nome_plano') as string
+  const precoRaw = formData.get('preco') as string
+  const modalidade = formData.get('modalidade') as string
+  const periodicidade = formData.get('periodicidade') as string
+
+  if (!nomePlano || !precoRaw || !modalidade || !periodicidade) {
+    return { error: 'Preencha todos os campos.' }
+  }
+
+  if (!isPeriodicidadeValida(periodicidade)) {
+    return { error: 'Periodicidade inválida.' }
+  }
+
+  const preco = Number(precoRaw)
+  if (Number.isNaN(preco) || preco < 0) {
+    return { error: 'Preço inválido.' }
+  }
+
+  const supabase = await createClient()
+
+  const { error } = await supabase
+    .from('planos')
+    .update({ nome_plano: nomePlano, preco, modalidade, periodicidade })
+    .eq('id', id)
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  revalidatePath('/planos')
+  redirect('/planos')
 }

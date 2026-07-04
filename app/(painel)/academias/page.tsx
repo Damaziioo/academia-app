@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { requireRole } from '@/lib/auth/guards'
-import LogoutButton from '@/components/logout-button'
+import { Building2 } from 'lucide-react'
 import NovaAcademiaForm from './nova-academia-form'
 
 export default async function AcademiasPage() {
@@ -13,34 +13,85 @@ export default async function AcademiasPage() {
         .order('nome')
 
     return (
-        <div className="max-w-3xl mx-auto mt-10 p-6 space-y-8">
-            <div className="flex justify-between items-center">
-                <h1 className="text-2xl font-bold">Academias</h1>
-                <LogoutButton />
+        <div className="space-y-6">
+            <div>
+                <h2 className="font-display text-2xl">Academias</h2>
+                <p className="text-xs" style={{ color: 'var(--muted)' }}>
+                    Cadastre academias e convide o responsável (staff) de cada uma
+                </p>
             </div>
 
             <NovaAcademiaForm />
 
-            {error && <p className="text-red-600 text-sm">Erro ao carregar academias: {error.message}</p>}
+            {error && (
+                <p className="text-sm" style={{ color: 'var(--danger)' }}>
+                    Erro ao carregar academias: {error.message}
+                </p>
+            )}
 
-            <table className="w-full text-left border-collapse">
-                <thead>
-                    <tr className="border-b">
-                        <th className="py-2">Nome</th>
-                        <th>Criada em</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {academias?.map((a) => (
-                        <tr key={a.id} className="border-b">
-                            <td className="py-2">{a.nome}</td>
-                            <td>{new Date(a.criado_em).toLocaleDateString('pt-BR')}</td>
-                        </tr>
+            {academias?.length === 0 && (
+                <div className="panel">
+                    <p className="text-sm text-center py-6" style={{ color: 'var(--muted)' }}>
+                        Nenhuma academia cadastrada ainda.
+                    </p>
+                </div>
+            )}
+
+            {/* Desktop: tabela */}
+            {academias && academias.length > 0 && (
+                <div className="panel hidden md:block">
+                    <table className="table-base">
+                        <thead>
+                            <tr>
+                                <th>Academia</th>
+                                <th>Criada em</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {academias.map((a) => (
+                                <tr key={a.id}>
+                                    <td>
+                                        <div className="flex items-center gap-2.5">
+                                            <div
+                                                className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                                                style={{ background: 'var(--card2)', color: 'var(--gold)' }}
+                                            >
+                                                <Building2 size={17} />
+                                            </div>
+                                            <span className="font-medium">{a.nome}</span>
+                                        </div>
+                                    </td>
+                                    <td style={{ color: 'var(--muted)' }}>
+                                        {new Date(a.criado_em).toLocaleDateString('pt-BR')}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {/* Mobile: cards */}
+            {academias && academias.length > 0 && (
+                <div className="md:hidden space-y-3">
+                    {academias.map((a) => (
+                        <div key={a.id} className="panel !p-4 flex items-center gap-3">
+                            <div
+                                className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+                                style={{ background: 'var(--card2)', color: 'var(--gold)' }}
+                            >
+                                <Building2 size={18} />
+                            </div>
+                            <div className="min-w-0">
+                                <div className="font-medium truncate">{a.nome}</div>
+                                <div className="text-xs" style={{ color: 'var(--muted)' }}>
+                                    Criada em {new Date(a.criado_em).toLocaleDateString('pt-BR')}
+                                </div>
+                            </div>
+                        </div>
                     ))}
-                </tbody>
-            </table>
-
-            {academias?.length === 0 && <p className="text-gray-500">Nenhuma academia cadastrada ainda.</p>}
+                </div>
+            )}
         </div>
     )
 }
