@@ -43,7 +43,7 @@ export async function criarPlanoAction(
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('academia_id')
+    .select('role, academia_id')
     .eq('id', user.id)
     .single()
 
@@ -51,8 +51,18 @@ export async function criarPlanoAction(
     return { error: 'Perfil não encontrado.' }
   }
 
+  let academiaId: string | null
+  if (profile.role === 'staff') {
+    academiaId = profile.academia_id
+  } else if (profile.role === 'admin') {
+    academiaId = formData.get('academia_id') as string
+    if (!academiaId) return { error: 'Selecione uma academia.' }
+  } else {
+    return { error: 'Sem permissão para essa ação.' }
+  }
+
   const { error } = await supabase.from('planos').insert({
-    academia_id: profile.academia_id,
+    academia_id: academiaId,
     nome_plano: nomePlano,
     preco,
     modalidade,

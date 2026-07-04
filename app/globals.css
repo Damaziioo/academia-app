@@ -1,26 +1,127 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gold: #D4AF37;
+  --gold-light: #F0D87A;
+  --navy: #1B2A4A;
+  --bg: #0A0C10;
+  --card: #15181F;
+  --card2: #1C2230;
+  --text: #FFFFFF;
+  --muted: #8A93A3;
+  --success: #2ECC71;
+  --danger: #E74C3C;
+  --line: #1c2027;
+  .font-sans { font-family: var(--font-inter), sans-serif; }
+  .font-display { font-family: var(--font-saira), sans-serif; }
+  /* Botões */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--gold); color: var(--bg); border: none; border-radius: 10px;
+  padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+  transition: background .15s;
+}
+.btn:hover { background: var(--gold-light); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-outline {
+  background: transparent; border: 1px solid var(--gold); color: var(--gold);
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 10px;
+  padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn-outline:hover { background: rgba(212,175,55,.1); }
+.btn-danger {
+  background: var(--danger); color: #fff; display: inline-flex; align-items: center; gap: 8px;
+  border: none; border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.btn-danger:hover { background: #c0392b; }
+.icon-btn {
+  background: none; border: none; cursor: pointer; color: var(--muted); padding: 6px;
+  border-radius: 8px; transition: color .15s, background .15s;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.icon-btn:hover { color: var(--gold); background: var(--card2); }
+.icon-btn.danger:hover { color: var(--danger); }
+
+/* Painel / card */
+.panel {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Tabela */
+.table-base { width: 100%; border-collapse: collapse; }
+.table-base th {
+  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .5px;
+  color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line);
+}
+.table-base td {
+  padding: 13px 12px; font-size: 14px; border-bottom: 1px solid var(--line); vertical-align: middle;
+}
+.table-base tr:hover td { background: #171b22; }
+
+/* Avatar circular com iniciais */
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--navy);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--gold-light); font-weight: 700; font-size: 12px; flex-shrink: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Badges de status */
+.badge {
+  font-size: 11px; font-weight: 700; padding: 4px 11px; border-radius: 999px; display: inline-block;
+}
+.badge-ok { background: rgba(46,204,113,.15); color: var(--success); }
+.badge-bad { background: rgba(231,76,60,.15); color: var(--danger); }
+.badge-gold { background: rgba(212,175,55,.15); color: var(--gold); }
+
+/* Campos de formulário */
+.field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.field-input {
+  width: 100%; background: var(--card2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 12px; color: var(--text); font-size: 14px; outline: none;
+}
+.field-input:focus { border-color: var(--gold); }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Cards de plano */
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+.plan-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color .15s;
+}
+.plan-card:hover { border-color: var(--gold); }
+.plan-price {
+  font-family: var(--font-saira), sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  color: var(--gold);
+  margin: 4px 0 2px;
+}
+.plan-price small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--card2);
+  color: var(--gold-light);
+  display: inline-block;
+  width: fit-content;
 }
