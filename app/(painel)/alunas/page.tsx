@@ -2,7 +2,8 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { deletarAlunaAction, alternarStatusAlunaAction } from '@/lib/actions/alunas'
 import { convidarAlunaAction, reenviarConviteAction } from '@/lib/actions/convite-aluna'
-import { UserPlus, Mail, Power, Trash2 } from 'lucide-react'
+import { UserPlus, Mail, Power, Trash2, Pencil } from 'lucide-react'
+import Link from 'next/link'
 import NovaAlunaForm from './nova-aluna-form'
 import AcademiaSelector from '@/components/academia-selector'
 
@@ -132,6 +133,9 @@ export default async function AlunasPage({
                     </td>
                     <td>
                       <div className="flex gap-1 justify-end">
+                        <Link href={`/alunas/${aluna.id}/editar`} className="icon-btn" title="Editar dados">
+                          <Pencil size={16} />
+                        </Link>
                         {aluna.user_id ? (
                           <form action={reenviarConviteAction.bind(null, aluna.email)}>
                             <button type="submit" className="icon-btn" title="Reenviar convite">
@@ -189,6 +193,9 @@ export default async function AlunasPage({
                     {aluna.user_id ? <span style={{ color: 'var(--gold)' }}>Portal ativo</span> : 'Não convidada'}
                   </div>
                   <div className="flex gap-1">
+                    <Link href={`/alunas/${aluna.id}/editar`} className="icon-btn" title="Editar dados">
+                      <Pencil size={16} />
+                    </Link>
                     {aluna.user_id ? (
                       <form action={reenviarConviteAction.bind(null, aluna.email)}>
                         <button type="submit" className="icon-btn" title="Reenviar convite">

@@ -2,8 +2,10 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
 
 export type AlunaFormState = { error: string | null }
+export type EditarAlunaState = { error: string | null }
 
 export async function criarAlunaAction(
   _prevState: AlunaFormState,
@@ -80,4 +82,41 @@ export async function deletarAlunaAction(id: string) {
   if (error) throw new Error(error.message)
 
   revalidatePath('/alunas')
+}
+
+export async function atualizarAlunaAction(
+  id: string,
+  _prevState: EditarAlunaState,
+  formData: FormData
+): Promise<EditarAlunaState> {
+  const nome = formData.get('nome') as string
+  const email = formData.get('email') as string
+  const telefone = formData.get('telefone') as string
+  const dataNascimento = formData.get('data_nascimento') as string
+
+  if (!nome || !email) {
+    return { error: 'Nome e e-mail são obrigatórios.' }
+  }
+
+  const supabase = await createClient()
+
+  const { error } = await supabase
+    .from('alunas')
+    .update({
+      nome,
+      email,
+      telefone: telefone || null,
+      data_nascimento: dataNascimento || null,
+    })
+    .eq('id', id)
+
+  if (error) {
+    if (error.code === '23505') {
+      return { error: 'Já existe uma aluna com esse e-mail nessa academia.' }
+    }
+    return { error: error.message }
+  }
+
+  revalidatePath('/alunas')
+  redirect('/alunas')
 }

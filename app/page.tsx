@@ -13,7 +13,6 @@ export default async function Home() {
     .eq('id', user.id)
     .single()
 
-  if (profile?.role === 'admin') redirect('/academias')
   if (profile?.role === 'aluna') redirect('/portal')
-  redirect('/alunas')
+  redirect('/dashboard')
 }
